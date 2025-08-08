@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Filament\Resources\CustomerResource\RelationManagers;
+
+use Filament\Forms;
+use Filament\Forms\Form;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\SoftDeletingScope;
+
+class InvoicesRelationManager extends RelationManager
+{
+    protected static string $relationship = 'invoices';
+
+    public function form(Form $form): Form
+    {
+        return $form
+            ->schema([
+                Forms\Components\TextInput::make('invoice_number')->required(),
+                Forms\Components\DatePicker::make('invoice_date')->required(),
+                Forms\Components\TextInput::make('total_amount')->numeric(),
+                Forms\Components\Select::make('status')
+                    ->options([
+                        'unpaid' => 'Belum Dibayar',
+                        'paid' => 'Lunas',
+                    ])
+                    ->required(),
+                Forms\Components\Textarea::make('notes'),
+            ]);
+    }
+
+    public function table(Table $table): Table
+    {
+        return $table
+            ->recordTitleAttribute('invoice_number')
+            ->columns([
+                Tables\Columns\TextColumn::make('invoice_number'),
+                Tables\Columns\TextColumn::make('invoice_date')->date(),
+                Tables\Columns\TextColumn::make('total_amount')->money('IDR'),
+                Tables\Columns\TextColumn::make('status'),
+            ])
+            ->filters([
+                //
+            ])
+            ->headerActions([
+                Tables\Actions\CreateAction::make(),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ]);
+    }
+}
